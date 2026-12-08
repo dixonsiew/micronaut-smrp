@@ -427,10 +427,10 @@ public class MasterPD301Controller extends Master {
         String suffix = "prod".equals(mongodbPrefix) ? "_prod" : "";
         MongoDatabase db;
         if ("0".equals(vt)) {
-            String s = String.format("master_pd101%s", suffix);
+            String s = String.format("master_pd301%s", suffix);
             db = mongoClient.getDatabase(s);
         } else {
-            String s = String.format("master_rh101%s", suffix);
+            String s = String.format("master_rh301%s", suffix);
             db = mongoClient.getDatabase(s);
         }
 
