@@ -4,6 +4,7 @@ import org.smrp.dtos.CommonSetupDto;
 import org.smrp.dtos.KeywordDto;
 import org.smrp.models.CommonSetup;
 import org.smrp.services.CommonSetupService;
+import org.smrp.services.UserService;
 
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.MediaType;
@@ -38,8 +39,8 @@ import reactor.core.publisher.Flux;
 @Validated
 public class AdmStatusController extends BaseSetupController {
     
-    public AdmStatusController(CommonSetupService commonSetupService, Validator validator, SecurityService securityService) {
-        super(commonSetupService, validator, securityService, "adm_status");
+    public AdmStatusController(CommonSetupService commonSetupService, UserService userService, Validator validator, SecurityService securityService) {
+        super(commonSetupService, userService, validator, securityService, "adm_status");
     }
 
     @Get("/lookup/adm-statuses")

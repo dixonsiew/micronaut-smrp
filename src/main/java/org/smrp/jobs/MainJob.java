@@ -36,8 +36,7 @@ public class MainJob {
     }
 
     @Scheduled(fixedDelay = "10s")
-    void executeEveryTenSeconds() throws InterruptedException {
-        Thread.sleep(200);
+    void executeEveryTenSeconds() {
         UUID uuid = UUID.randomUUID();
         LOG.info("Sending quote request with UUID: {}", uuid);
         Quote o = new Quote(uuid.toString(), random.nextInt(100));

@@ -12,7 +12,7 @@ import reactor.core.publisher.Mono;
 import org.reactivestreams.Publisher;
 
 
-@Singleton
+// @Singleton
 public class AuthFetcher implements AuthenticationFetcher<HttpRequest<?>> {
 
     private final CustomAuthProvider authenticationProvider;

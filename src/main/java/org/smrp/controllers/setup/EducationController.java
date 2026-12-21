@@ -4,6 +4,7 @@ import org.smrp.dtos.CommonSetupDto;
 import org.smrp.dtos.KeywordDto;
 import org.smrp.models.CommonSetup;
 import org.smrp.services.CommonSetupService;
+import org.smrp.services.UserService;
 
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.MediaType;
@@ -38,8 +39,8 @@ import reactor.core.publisher.Flux;
 @Validated
 public class EducationController extends BaseSetupController {
     
-    public EducationController(CommonSetupService commonSetupService, Validator validator, SecurityService securityService) {
-        super(commonSetupService, validator, securityService, "education");
+    public EducationController(CommonSetupService commonSetupService, UserService userService, Validator validator, SecurityService securityService) {
+        super(commonSetupService, userService, validator, securityService, "education");
     }
 
     @Get("/lookup/educations")

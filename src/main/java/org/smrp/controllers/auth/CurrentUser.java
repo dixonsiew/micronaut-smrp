@@ -49,7 +49,7 @@ public class CurrentUser {
     @Get("/current-user")
     @Produces(MediaType.APPLICATION_JSON)
     public Mono<HttpResponse<?>> userDetails() {
-        String username = securityService.getAuthentication().map(auth -> auth.getName()).orElse("");
+        String username = securityService.getAuthentication().map(auth -> (String) auth.getAttributes().get("preferred_username")).orElse("");
         return userService.findByUsername(username)
             .switchIfEmpty(Mono.error(new HttpStatusException(HttpStatus.NOT_FOUND, "User not found")))
             .flatMap(user -> {
@@ -75,7 +75,7 @@ public class CurrentUser {
             return Mono.error(new HttpStatusException(HttpStatus.BAD_REQUEST, "Confirm Password does not match"));
         }
         
-        String username = securityService.getAuthentication().map(auth -> auth.getName()).orElse("");
+        String username = securityService.getAuthentication().map(auth -> (String) auth.getAttributes().get("preferred_username")).orElse("");
         return userService.findByUsername(username)
             .switchIfEmpty(Mono.error(new HttpStatusException(HttpStatus.NOT_FOUND, "User not found")))
             .flatMap(user -> {

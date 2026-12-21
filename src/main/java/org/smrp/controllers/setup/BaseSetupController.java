@@ -9,6 +9,7 @@ import org.smrp.dtos.KeywordDto;
 import org.smrp.models.CommonSetup;
 import org.smrp.models.Pager;
 import org.smrp.services.CommonSetupService;
+import org.smrp.services.UserService;
 
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.HttpStatus;
@@ -27,12 +28,14 @@ import reactor.core.publisher.Mono;
 public abstract class BaseSetupController {
     
     private final CommonSetupService commonSetupService;
+    private final UserService userService;
     private final String table;
     private final Validator validator;
     private final SecurityService securityService;
 
-    public BaseSetupController(CommonSetupService commonSetupService, Validator validator, SecurityService securityService, String table) {
+    public BaseSetupController(CommonSetupService commonSetupService, UserService userService, Validator validator, SecurityService securityService, String table) {
         this.commonSetupService = commonSetupService;
+        this.userService = userService;
         this.validator = validator;
         this.securityService = securityService;
         this.table = table;
@@ -107,15 +110,19 @@ public abstract class BaseSetupController {
         }
 
         Map<String, Object> attributes = securityService.getAuthentication().map(auth -> auth.getAttributes()).orElse(Map.of());
-        Long userId = (Long) attributes.get("id");
-        CommonSetup o = new CommonSetup();
-        o.setCode(data.code());
-        o.setDesc(data.desc());
-        o.setRef(data.ref());
-        o.setCreatedBy(userId);
-        HttpResponse<?> response = HttpResponse.ok(Map.of("success", 1));
-        return commonSetupService.save(o, table)
-            .thenReturn(response);
+        String username = (String) attributes.get("preferred_username");
+        return userService.findByUsername(username)
+            .flatMap(user -> {
+                Long userId = user.getId();
+                CommonSetup o = new CommonSetup();
+                o.setCode(data.code());
+                o.setDesc(data.desc());
+                o.setRef(data.ref());
+                o.setCreatedBy(userId);
+                HttpResponse<?> response = HttpResponse.ok(Map.of("success", 1));
+                return commonSetupService.save(o, table)
+                    .thenReturn(response);
+            });
     }
 
     public Mono<CommonSetup> edit(Long id) {
@@ -130,25 +137,33 @@ public abstract class BaseSetupController {
         }
 
         Map<String, Object> attributes = securityService.getAuthentication().map(auth -> auth.getAttributes()).orElse(Map.of());
-        Long userId = (Long) attributes.get("id");
-        return commonSetupService.findById(table, id)
-            .switchIfEmpty(Mono.error(new HttpStatusException(HttpStatus.NOT_FOUND, "Record not found")))
-            .flatMap(item -> {
-                item.setCode(data.code());
-                item.setDesc(data.desc());
-                item.setRef(data.ref());
-                item.setModifiedBy(userId);
-                HttpResponse<?> response = HttpResponse.ok(Map.of("success", 1));
-                return commonSetupService.update(item, table)
-                    .thenReturn(response);
+        String username = (String) attributes.get("preferred_username");
+        return userService.findByUsername(username)
+            .flatMap(user -> {
+                Long userId = user.getId();
+                return commonSetupService.findById(table, id)
+                    .switchIfEmpty(Mono.error(new HttpStatusException(HttpStatus.NOT_FOUND, "Record not found")))
+                    .flatMap(item -> {
+                        item.setCode(data.code());
+                        item.setDesc(data.desc());
+                        item.setRef(data.ref());
+                        item.setModifiedBy(userId);
+                        HttpResponse<?> response = HttpResponse.ok(Map.of("success", 1));
+                        return commonSetupService.update(item, table)
+                            .thenReturn(response);
+                    });
             });
     }
 
     public Mono<HttpResponse<?>> delete(Long id) {
         Map<String, Object> attributes = securityService.getAuthentication().map(auth -> auth.getAttributes()).orElse(Map.of());
-        Long userId = (Long) attributes.get("id");
-        HttpResponse<?> response = HttpResponse.ok(Map.of("success", 1));
-        return commonSetupService.deleteById(id, userId, table)
-            .thenReturn(response);
+        String username = (String) attributes.get("preferred_username");
+        return userService.findByUsername(username)
+            .flatMap(user -> {
+                Long userId = user.getId();
+                HttpResponse<?> response = HttpResponse.ok(Map.of("success", 1));
+                return commonSetupService.deleteById(id, userId, table)
+                    .thenReturn(response);
+            });
     }
 }

@@ -187,6 +187,16 @@
       <artifactId>micronaut-kafka</artifactId>
     </dependency>
 
+    <dependency>
+      <groupId>io.micronaut.security</groupId>
+      <artifactId>micronaut-security-annotations</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>io.micronaut.security</groupId>
+      <artifactId>micronaut-security-jwt</artifactId>
+    </dependency>
+
   </dependencies>
   <build>
     <plugins>
