@@ -3,7 +3,6 @@ package org.smrp.controllers.setup;
 import org.smrp.dtos.CommonSetupDto;
 import org.smrp.dtos.KeywordDto;
 import org.smrp.models.CommonSetup;
-import org.smrp.services.CommonSetupService;
 
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.MediaType;
@@ -15,7 +14,6 @@ import io.micronaut.http.annotation.Put;
 import io.micronaut.http.annotation.QueryValue;
 import io.micronaut.security.annotation.Secured;
 import io.micronaut.security.rules.SecurityRule;
-import io.micronaut.security.utils.SecurityService;
 import io.micronaut.validation.Validated;
 import io.micronaut.validation.validator.Validator;
 import io.micronaut.core.annotation.Nullable;
@@ -38,8 +36,8 @@ import reactor.core.publisher.Flux;
 @Validated
 public class DeliveryTypeController extends BaseSetupController {
     
-    public DeliveryTypeController(CommonSetupService commonSetupService, Validator validator, SecurityService securityService) {
-        super(commonSetupService, validator, securityService, "delivery_type");
+    public DeliveryTypeController(Validator validator) {
+        super(validator, "delivery_type");
     }
 
     @Get("/lookup/delivery-types")

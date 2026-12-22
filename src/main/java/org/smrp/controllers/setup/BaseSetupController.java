@@ -16,6 +16,7 @@ import io.micronaut.http.exceptions.HttpStatusException;
 import io.micronaut.security.utils.SecurityService;
 import io.micronaut.validation.validator.Validator;
 
+import jakarta.inject.Inject;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
@@ -26,15 +27,17 @@ import reactor.core.publisher.Mono;
 
 public abstract class BaseSetupController {
     
-    private final CommonSetupService commonSetupService;
+    @Inject
+    CommonSetupService commonSetupService;
+
+    @Inject
+    SecurityService securityService;
+
     private final String table;
     private final Validator validator;
-    private final SecurityService securityService;
 
-    public BaseSetupController(CommonSetupService commonSetupService, Validator validator, SecurityService securityService, String table) {
-        this.commonSetupService = commonSetupService;
+    public BaseSetupController(Validator validator, String table) {
         this.validator = validator;
-        this.securityService = securityService;
         this.table = table;
     }
 
